@@ -48,7 +48,7 @@ export interface RulerControlOptions extends mapgl.ControlOptions {
 export class RulerControl extends Control {
     private readonly ruler: Ruler;
     private readonly icon: any;
-    private isEnabled: boolean;
+    private _isEnabled: boolean;
 
     /**
      * Example:
@@ -69,7 +69,7 @@ export class RulerControl extends Control {
     ) {
         super(map, '', options);
         const mode = options.mode ?? DEFAULT_RULER_MODE;
-        this.isEnabled = options.enabled ?? true;
+        this._isEnabled = options.enabled ?? true;
         switch (mode) {
             case 'polyline':
                 this.icon = icon_distance;
@@ -81,7 +81,7 @@ export class RulerControl extends Control {
                 throw new Error(`unsupported mode: ${mode}`);
         }
         this.ruler = new Ruler(this.map, {
-            enabled: this.isEnabled,
+            enabled: this._isEnabled,
             mode,
             polygonOptions: options.polygonOptions,
             polylineOptions: options.polylineOptions,
@@ -109,6 +109,13 @@ export class RulerControl extends Control {
     }
 
     /**
+     * Returns the control state.
+     */
+    public get isEnabled(): boolean {
+        return this._isEnabled;
+    }
+
+    /**
      * Toggle control. The same as clicking the control button.
      */
     toggle() {
@@ -122,7 +129,7 @@ export class RulerControl extends Control {
     private render = () => {
         this.getContainer().innerHTML = `
             <div class=${styles.root}>
-                <button class="${styles.button}${this.isEnabled ? ' ' + styles.enabled : ''}"> ${
+                <button class="${styles.button}${this._isEnabled ? ' ' + styles.enabled : ''}"> ${
                     this.icon
                 }</button>
             </div>
@@ -137,12 +144,12 @@ export class RulerControl extends Control {
      * @internal
      */
     private onClick = () => {
-        if (this.isEnabled) {
+        if (this._isEnabled) {
             this.ruler.destroy();
-            this.isEnabled = false;
+            this._isEnabled = false;
         } else {
             this.ruler.enable();
-            this.isEnabled = true;
+            this._isEnabled = true;
         }
 
         this.render();

@@ -182,6 +182,13 @@ export class Ruler extends Evented<RulerEventTable> {
     }
 
     /**
+     * Returns the ruler state.
+     */
+    public get isEnabled(): boolean {
+        return this.enabled;
+    }
+
+    /**
      * Enables the ruler display.
      */
     enable() {
